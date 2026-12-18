@@ -3,6 +3,14 @@
 -- Supabase → SQL Editor → New query → shu faylni to'liq joylab "Run" bosing.
 -- =====================================================================
 
+-- 0. Matnni bir xil ko'rinishga keltirish (antifrod kalitlari uchun).
+--    G'ishtli / Gʻishtli / G’ishtli / "G'ishtli  " — barchasi bitta xonadon hisoblanadi.
+--    Generated ustunda ishlatilishi uchun funksiya IMMUTABLE bo'lishi shart.
+create or replace function public.sg_norm(t text)
+returns text language sql immutable parallel safe as $$
+  select regexp_replace(lower(translate(trim(t), 'ʻʼ’‘`´', '''''''''''''')), '\s+', ' ', 'g')
+$$;
+
 -- 1. Profillar (auth.users bilan 1:1)
 create table if not exists public.profiles (
   id            uuid primary key references auth.users(id) on delete cascade,
@@ -13,17 +21,21 @@ create table if not exists public.profiles (
   mahalla       text not null,
   street        text not null,
   house_number  text not null,
-  -- Navbat va antifrod shu kalitlar bo'yicha ishlaydi
-  mahalla_key   text generated always as (
-                  lower(trim(region)) || '|' || lower(trim(district)) || '|' || lower(trim(mahalla))
-                ) stored,
-  household_key text generated always as (
-                  lower(trim(region)) || '|' || lower(trim(district)) || '|' || lower(trim(mahalla))
-                  || '|' || lower(trim(street)) || '|' || lower(replace(house_number, ' ', ''))
-                ) stored,
   role          text not null default 'user' check (role in ('user', 'admin')),
   created_at    timestamptz not null default now()
 );
+
+-- Navbat va antifrod shu kalitlar bo'yicha ishlaydi. Ustunlar har safar qayta yaratiladi —
+-- shunda sxemaning eski versiyasi o'rnatilgan bazada ham yangi normallashtirish qo'llanadi.
+alter table public.profiles drop column if exists household_key, drop column if exists mahalla_key;
+alter table public.profiles
+  add column mahalla_key text generated always as (
+    public.sg_norm(region) || '|' || public.sg_norm(district) || '|' || public.sg_norm(mahalla)
+  ) stored,
+  add column household_key text generated always as (
+    public.sg_norm(region) || '|' || public.sg_norm(district) || '|' || public.sg_norm(mahalla)
+    || '|' || public.sg_norm(street) || '|' || replace(public.sg_norm(house_number), ' ', '')
+  ) stored;
 create index if not exists profiles_mahalla_key_idx on public.profiles (mahalla_key);
 create index if not exists profiles_household_key_idx on public.profiles (household_key);
 
@@ -66,10 +78,11 @@ drop policy if exists profiles_update on public.profiles;
 create policy profiles_update on public.profiles for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
 
--- Foydalanuvchi o'z rolini (role) o'zgartira olmasin
+-- Foydalanuvchi faqat ismi va telefonini o'zgartira oladi. Rol ham, manzil ham o'zgarmaydi:
+-- aks holda ballon olgach uy raqamini o'zgartirib, 20 kunlik cheklovni chetlab o'tish mumkin edi.
+-- Manzil o'zgarishi MFY / administrator tomonidan (service role orqali) kiritiladi.
 revoke update on public.profiles from anon, authenticated;
-grant update (full_name, phone, region, district, mahalla, street, house_number)
-  on public.profiles to authenticated;
+grant update (full_name, phone) on public.profiles to authenticated;
 
 drop policy if exists orders_select on public.orders;
 create policy orders_select on public.orders for select to authenticated
