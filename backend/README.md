@@ -64,7 +64,12 @@ python -m app.bot.main              # 2-terminal: Telegram-bot
    *«Siz yaqinda gaz olgansiz yoki navbatdasiz»*. Bu qoida bitta xonadondagi barcha Telegram akkauntlarga tegishli.
 3. **Poyga holatlari:** bir mahalla bo'yicha navbat yaratish va marshrutga band qilish PostgreSQL `pg_advisory_xact_lock` bilan ketma-ket bajariladi; qo'shimcha ravishda `uq_orders_user_active` partial unique index bor.
 4. **FIFO:** navbat raqami (`queue_number`) har mahalla uchun alohida o'sadi. Marshrut yaratilganda eng oldingi `PENDING` buyurtmalar band qilinadi.
-5. **Taxminiy sana:** marshrutga kiritilgan bo'lsa — marshrut sanasi; aks holda `DAILY_CAPACITY_PER_MAHALLA` (kunlik quvvat) bo'yicha hisoblanadi.
+5. **Navbatdan tashqari topshirish** (`complete-by-address` yoki marshrutga kirmagan buyurtma) faqat
+   mahallada undan oldin turgan, marshrutga kirmagan xonadon bo'lmasa va marshrutda band qilinmagan
+   bo'sh ballon qolgan bo'lsa ruxsat etiladi — FIFO hech qachon buzilmaydi.
+6. **Marshrut sanasi** bugundan oldin yoki 14 kundan keyin bo'lishi mumkin emas. Haydovchi muddati o'tgan,
+   lekin boshlanmagan marshrutlarini ham ko'radi; dispecher ularni bekor qilishi mumkin.
+7. **Taxminiy sana:** marshrutga kiritilgan bo'lsa — marshrut sanasi; aks holda `DAILY_CAPACITY_PER_MAHALLA` (kunlik quvvat) bo'yicha hisoblanadi.
 
 ### Buyurtma holatlari
 
@@ -93,7 +98,8 @@ Barcha so'rovlarda `X-API-Key` sarlavhasi kerak. Admin kaliti hamma joyga kiradi
 | POST | `/api/v1/routes/{route_id}/start` | driver | Marshrutni boshlash (aholiga xabar ketadi) |
 | POST | `/api/v1/routes/{route_id}/finish` | driver | Marshrutni yakunlash |
 | POST/GET/PATCH | `/api/v1/admin/drivers` | admin | Haydovchilar |
-| POST | `/api/v1/admin/routes` | admin | Marshrut yaratish |
+| POST | `/api/v1/admin/routes` | admin | Marshrut yaratish (sana: bugundan 14 kungacha) |
+| POST | `/api/v1/admin/routes/{route_id}/cancel` | admin | Boshlanmagan marshrutni bekor qilish (xonadonlar navbatga qaytadi) |
 | GET | `/api/v1/admin/stats?region=&district=` | admin | Statistika |
 | POST | `/api/v1/users/register` | service | Ro'yxatdan o'tish (botdan tashqari mijozlar) |
 
@@ -122,6 +128,17 @@ curl -X POST localhost:8000/api/v1/orders/1/complete -H "$D" -H 'Content-Type: a
 # 5) Statistika
 curl localhost:8000/api/v1/admin/stats -H "$A"
 ```
+
+## Sinov ssenariysi
+
+API ishga tushgach (bo'sh baza bilan):
+
+```bash
+python tests/sinov_ssenariy.py
+```
+
+11 ta tekshiruv: API kalitlari, antifrod (apostrof turlari bilan), o'tgan sana, FIFO himoyasi, takroriy
+topshirish, marshrutni bekor qilish va qayta yaratish. Kalitlar `.env` dagi bilan bir xil bo'lishi kerak.
 
 ## Productionga o'tishda
 

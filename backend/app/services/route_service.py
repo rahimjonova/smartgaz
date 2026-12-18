@@ -128,7 +128,7 @@ async def build_route_detail(session: AsyncSession, route: DeliveryRoute) -> Rou
 
 
 async def get_today_routes(session: AsyncSession, driver_id: int) -> list[RouteDetailOut]:
-    """Haydovchining bugungi marshrutlari va har biridagi xonadonlar (FIFO)."""
+    """Haydovchining bugungi va muddati o'tib ketgan (lekin yakunlanmagan) marshrutlari (FIFO)."""
     if await session.get(Driver, driver_id) is None:
         raise NotFoundError("Haydovchi topilmadi")
     routes: Sequence[DeliveryRoute] = (
@@ -136,7 +136,7 @@ async def get_today_routes(session: AsyncSession, driver_id: int) -> list[RouteD
             select(DeliveryRoute)
             .where(
                 DeliveryRoute.driver_id == driver_id,
-                DeliveryRoute.date == local_today(),
+                DeliveryRoute.date <= local_today(),
                 DeliveryRoute.status.in_(OPEN_ROUTE_STATUSES),
             )
             .order_by(DeliveryRoute.id)
@@ -212,6 +212,36 @@ async def finish_route(session: AsyncSession, route_id: int, driver_id: int) -> 
             .execution_options(synchronize_session=False)
         )
         route.status = RouteStatus.COMPLETED
+        route.finished_at = utc_now()
+        await session.commit()
+    except DomainError:
+        await session.rollback()
+        raise
+    return route
+
+
+async def cancel_route(session: AsyncSession, route_id: int) -> DeliveryRoute:
+    """Boshlanmagan marshrutni bekor qilish (dispecher). Band qilingan xonadonlar
+    navbatdagi o'rnini saqlagan holda PENDING holatiga qaytadi."""
+    try:
+        route = await session.scalar(
+            select(DeliveryRoute)
+            .where(DeliveryRoute.id == route_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if route is None:
+            raise NotFoundError("Marshrut topilmadi")
+        if route.status != RouteStatus.PLANNED:
+            raise InvalidStateError("Faqat boshlanmagan (rejalashtirilgan) marshrutni bekor qilish mumkin")
+        await advisory_xact_lock(session, route.mahalla_key)
+        await session.execute(
+            update(Order)
+            .where(Order.route_id == route.id, Order.status == OrderStatus.APPROVED)
+            .values(status=OrderStatus.PENDING, route_id=None)
+            .execution_options(synchronize_session=False)
+        )
+        route.status = RouteStatus.CANCELLED
         route.finished_at = utc_now()
         await session.commit()
     except DomainError:

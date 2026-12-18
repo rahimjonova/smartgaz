@@ -306,6 +306,24 @@ async def _mark_delivered(
             )
     else:
         # Navbatdan tashqari topshirish: haydovchining shu mahalladagi bugungi marshrutiga bog'laymiz.
+        # FIFO himoyasi: mahallada bu xonadondan OLDIN turgan, hali marshrutga kirmagan buyurtma
+        # bo'lsa, ballon avval o'shanga berilishi kerak (aks holda navbatsiz olish mumkin bo'lardi).
+        await advisory_xact_lock(session, user.mahalla_key)
+        earlier = await session.scalar(
+            select(func.count(Order.id))
+            .join(User, User.id == Order.user_id)
+            .where(
+                User.mahalla_key == user.mahalla_key,
+                Order.status == OrderStatus.PENDING,
+                Order.route_id.is_(None),
+                Order.queue_number < order.queue_number,
+            )
+        )
+        if earlier:
+            raise InvalidStateError(
+                f"Navbatda bu xonadondan oldin {earlier} ta xonadon turibdi — "
+                "ballon navbat tartibida (FIFO) berilishi kerak"
+            )
         route = await session.scalar(
             route_stmt.where(
                 DeliveryRoute.driver_id == driver.id,
@@ -315,6 +333,17 @@ async def _mark_delivered(
             ).limit(1)
         )
         if route is not None:
+            # Band qilingan (hali topshirilmagan) xonadonlarning ballonlariga tegilmaydi
+            reserved = await session.scalar(
+                select(func.count(Order.id)).where(
+                    Order.route_id == route.id,
+                    Order.status.in_((OrderStatus.APPROVED, OrderStatus.ON_WAY)),
+                )
+            )
+            if route.delivered_count + (reserved or 0) >= route.allocated_cylinders:
+                raise InvalidStateError(
+                    "Marshrutdagi qolgan ballonlar navbatdagi xonadonlarga band qilingan"
+                )
             order.route_id = route.id
 
     if route is not None:

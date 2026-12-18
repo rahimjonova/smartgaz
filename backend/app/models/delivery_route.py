@@ -10,8 +10,8 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
-    UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -30,8 +30,15 @@ class DeliveryRoute(Base):
 
     __tablename__ = "delivery_routes"
     __table_args__ = (
-        UniqueConstraint(
-            "driver_id", "date", "mahalla_key", name="uq_delivery_routes_driver_date_mahalla"
+        # Bir haydovchi bir kunda bir mahallaga faqat bitta OCHIQ marshrutga ega bo'ladi.
+        # Bekor qilingan yoki yakunlangan marshrut o'rniga yangisini yaratish mumkin (0002 migratsiya).
+        Index(
+            "uq_delivery_routes_driver_date_mahalla_open",
+            "driver_id",
+            "date",
+            "mahalla_key",
+            unique=True,
+            postgresql_where=text("status IN ('PLANNED', 'IN_PROGRESS')"),
         ),
         Index("ix_delivery_routes_date_mahalla_key", "date", "mahalla_key"),
         CheckConstraint("allocated_cylinders > 0", name="allocated_positive"),

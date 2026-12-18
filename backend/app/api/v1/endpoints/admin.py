@@ -52,3 +52,13 @@ async def update_driver(
 async def create_route(payload: RouteCreate, session: SessionDep) -> RouteDetailOut:
     route = await route_service.create_route(session, payload)
     return await route_service.build_route_detail(session, route)
+
+
+@router.post(
+    "/routes/{route_id}/cancel",
+    response_model=RouteDetailOut,
+    summary="Boshlanmagan marshrutni bekor qilish: xonadonlar navbatdagi o'rni bilan qaytadi",
+)
+async def cancel_route(route_id: Annotated[int, Path(gt=0)], session: SessionDep) -> RouteDetailOut:
+    route = await route_service.cancel_route(session, route_id)
+    return await route_service.build_route_detail(session, route)
