@@ -9,6 +9,7 @@ document.addEventListener("click", (e) => {
   const a = el.dataset.act; const id = el.dataset.id ? +el.dataset.id : null;
   switch (a) {
     case "home": setView("bosh"); break;
+    case "hudud": ui.hudud = ui.hudud === el.dataset.h ? null : el.dataset.h; render(); break;
     case "login-view": setView("kirish"); break;
     case "open-app": ui.tab = null; setView("ilova"); break;
     case "auth-tab": ui.authTab = el.dataset.tab; render(); break;

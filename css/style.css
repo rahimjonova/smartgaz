@@ -432,3 +432,69 @@ footer .wrap { border-top-color: color-mix(in srgb, var(--line) 70%, transparent
 @media (max-width: 1180px) { .app-body .grid-main { grid-template-columns: minmax(0, 1fr); } }
 .toast.success { background: #158a52; color: #fff; }
 .toast.error { background: #c62f2f; color: #fff; }
+
+/* ===== v1.4.1: bo'limlar yuqoridagi panelda (Fikr portali uslubida) va yangilangan pastki qism ===== */
+.appnav { position: sticky; top: 68px; z-index: 25; background: #0f1b2d; box-shadow: 0 6px 18px rgba(15, 27, 45, .18); }
+.appnav-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
+.appnav .tabs { display: flex; gap: 4px; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.appnav .tabs::-webkit-scrollbar { display: none; }
+.appnav .tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 10px; font-size: 15px; font-weight: 600;
+  color: rgba(255, 255, 255, .82); background: transparent; white-space: nowrap; transition: background .15s, color .15s; }
+.appnav .tabs button .ic { width: 17px; height: 17px; opacity: .85; }
+.appnav .tabs button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.appnav .tabs button.on { background: #fff; color: #0f1b2d; box-shadow: none; }
+.appnav .tabs button.on .ic { color: var(--flame); opacity: 1; }
+.appnav .tabs button .cnt { margin-left: 2px; }
+.appnav-rol { flex: none; font-size: 13px; font-weight: 600; color: #ffb37a; background: rgba(255, 140, 60, .14); padding: 6px 12px; border-radius: 999px; }
+main.app.wrap { padding: 28px 20px 60px; }
+@media (max-width: 860px) { main.app.wrap { padding: 20px 14px 48px; } }
+@media (max-width: 1100px) { .appnav-rol { display: none; } }
+@media (max-width: 720px) { .appnav { top: 62px; } .appnav .tabs button { padding: 8px 11px; font-size: 14px; } .appnav .tabs button .tab-t { display: inline; } }
+@media print { .appnav { display: none !important; } }
+
+footer { padding: 0; margin-top: 48px; background: #0f1b2d; color: rgba(255, 255, 255, .78); font-size: 15px; }
+footer .wrap.foot-in { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px 32px; align-items: center; border-top: 0; padding-top: 30px; padding-bottom: 26px; }
+.foot-brand b { display: block; font-size: 20px; color: #fff; margin-bottom: 4px; }
+.foot-author { justify-self: end; text-align: right; display: flex; flex-direction: column; gap: 3px; }
+.foot-author b { font-size: 18px; color: #ffb37a; }
+.foot-author span { font-size: 14px; }
+.foot-author span:first-child { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255, 255, 255, .55); }
+.foot-meta { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 14px; font-size: 13.5px; color: rgba(255, 255, 255, .6); }
+@media (max-width: 720px) { footer .wrap.foot-in { grid-template-columns: 1fr; } .foot-author { justify-self: start; text-align: left; } }
+
+/* ===== v1.4.1: bosh sahifadagi O'zbekiston xaritasi ===== */
+.uz-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 20px; align-items: stretch; }
+.uz-map-card { padding: 18px; }
+.uz-map { width: 100%; height: auto; display: block; border-radius: 14px; background: color-mix(in srgb, var(--steel) 7%, var(--surface-2)); }
+.uz-h { fill: color-mix(in srgb, var(--flame) calc(var(--t) * 100%), var(--surface)); stroke: var(--surface); stroke-width: 1.4; cursor: pointer; transition: fill .15s; }
+.uz-h:hover { fill: color-mix(in srgb, var(--flame) 55%, var(--surface)); }
+.uz-h.on { fill: color-mix(in srgb, var(--flame) 75%, var(--surface)); stroke: var(--ink); stroke-width: 2; }
+.uz-suv { fill: color-mix(in srgb, var(--steel) 30%, var(--surface)); stroke: none; }
+.uz-b { cursor: pointer; }
+.uz-b circle { fill: var(--flame); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); transition: r .15s; }
+.uz-b:hover circle, .uz-b.on circle { r: 18; }
+.uz-b.on circle { fill: var(--ink); }
+.uz-b.on text { fill: var(--paper); }
+.uz-b text { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+.uz-car circle { fill: #fff; stroke: #15803d; stroke-width: 3; }
+.uz-car rect { fill: #0f1b2d; }
+.uz-car text { fill: #fff; font-size: 10px; font-weight: 700; text-anchor: middle; }
+.uz-info { margin: 12px 2px 6px; min-height: 22px; font-size: 15px; }
+.uz-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.uz-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.lg-b { background: var(--flame); } .lg-h { background: color-mix(in srgb, var(--flame) 35%, var(--surface)); border-radius: 3px !important; } .lg-c { background: #fff; border: 2.5px solid #15803d; }
+.uz-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.uz-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.uz-kpis div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 8px; text-align: center; }
+.uz-kpis b { display: block; font-size: 30px; line-height: 1.1; color: var(--flame); }
+.uz-kpis span { font-size: 13px; color: var(--muted); }
+.uz-stat p { margin: 12px 0 0; font-size: 13.5px; }
+.uz-list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.uz-list h3 { margin: 0 0 10px; }
+.uz-rows { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
+.uz-rows button { display: flex; justify-content: space-between; gap: 10px; align-items: center; border: 0; background: transparent; padding: 9px 10px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 15px; color: var(--ink); text-align: left; }
+.uz-rows button:hover { background: var(--surface-2); }
+.uz-rows button.on { background: color-mix(in srgb, var(--flame) 12%, transparent); color: var(--flame); }
+.uz-rows button b { color: var(--flame); }
+.uz-src { margin: 8px 2px 0; font-size: 12px; color: var(--muted); }
+@media (max-width: 980px) { .uz-grid { grid-template-columns: minmax(0, 1fr); } .uz-rows { max-height: 260px; } }

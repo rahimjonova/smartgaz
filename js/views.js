@@ -4,7 +4,7 @@
 "use strict";
 
 // =================================================================== UI holati
-const ui = { view: "bosh", tab: null, authTab: "login", mfilter: "all", sfilter: "active", openRoute: null, deliverFor: null, statusFor: null, mapM: null };
+const ui = { view: "bosh", tab: null, authTab: "login", mfilter: "all", sfilter: "active", openRoute: null, deliverFor: null, statusFor: null, mapM: null, hudud: null };
 const $ = (id) => document.getElementById(id);
 let tt;
 function downloadFile(name, text, mime) {
@@ -138,7 +138,7 @@ function viewHome() {
       <div class="float-chip c2">${ic("haydovchi")}<span>Mashina yo'lda</span></div>
       <div class="float-chip c3">${ic("tekshir")}<span>21 kg · topshirildi</span></div>
     </div>
-  </div></section>
+  </div></section>${uzXarita()}
   <section class="wrap home-sec">
     <span class="sec-kicker">Qanday ishlaydi</span>
     <h2 class="sec-title">To'rt qadamda — navbatdan ballongacha</h2>
@@ -152,6 +152,50 @@ function viewHome() {
       <div class="fikr-ic">${ic("fikr")}</div>
       <div><h3 style="margin-bottom:4px">SmartGaz Fikr portali</h3><p class="muted" style="margin:0">Gaz yetkazib berish, haydovchi yoki navbat haqida fikr, taklif va shikoyat qoldiring. To'liq versiya PHP va MySQL'da ishlaydi, saytda esa uning namoyish versiyasi ochiladi; javob va holatni murojaat raqami orqali kuzatasiz.</p></div>
       <a class="btn btn-flame" ${portalAttr(portalSahifa("index"))}>Portalni ochish ${ic("strelka")}</a></div>
+  </section>`;
+}
+
+// =================================================================== O'zbekiston xaritasi (bosh sahifa)
+function uzXarita() {
+  const TARTIB = ["karakalpakstan", "xorazm", "bukhara", "navoiy", "samarqand", "qashqadaryo", "surxondaryo", "jizzakh", "sirdaryo", "tashkent_v", "tashkent_s", "namangan", "fergana", "andijan"];
+  const H = UZ_MAP.hududlar.filter((h) => !h.suv).sort((a, b) => TARTIB.indexOf(a.id) - TARTIB.indexOf(b.id));
+  const jami = H.reduce((a, h) => a + h.punkt, 0);
+  const yolda = S.routes.filter((r) => r.status === "IN_PROGRESS");
+  const navbatda = S.orders.filter((o) => ["PENDING", "APPROVED"].includes(o.status) || o.status === "ON_WAY").length;
+  const max = Math.max(...H.map((h) => h.punkt));
+  const tan = H.find((h) => h.id === ui.hudud);
+  const pos = (h) => (h.id === "tashkent_v" ? { x: 660, y: 250 } : { x: h.x, y: h.y });
+  const mashina = yolda.map((r) => S.drivers.find((d) => d.id === r.driverId)).filter(Boolean);
+  const info = tan
+    ? `<b>${esc(tan.nom)}</b> — ${tan.punkt} ta gaz punkti${tan.id === "fergana" ? ` · pilot hudud: <b>Oltiariq tumani</b>, ${mashina.length} ta mashina yo'lda` : ""}`
+    : "Hududni xaritada yoki ro'yxatda tanlang — punktlar soni ko'rinadi.";
+  return `
+  <section class="wrap home-sec" id="qamrov">
+    <span class="sec-kicker">Qamrov</span>
+    <h2 class="sec-title">Punktlar va transport — butun O'zbekiston bo'yicha</h2>
+    <div class="uz-grid">
+      <div class="card uz-map-card">
+        <svg class="uz-map" viewBox="${UZ_MAP.viewBox}" role="img" aria-label="O'zbekiston hududlari bo'yicha gaz punktlari xaritasi">
+          ${UZ_MAP.hududlar.map((h) => h.suv
+            ? `<path class="uz-suv" d="${h.path}"><title>Orol dengizi</title></path>`
+            : `<path class="uz-h${h.id === ui.hudud ? " on" : ""}" d="${h.path}" data-act="hudud" data-h="${h.id}" style="--t:${(0.12 + 0.5 * h.punkt / max).toFixed(2)}"><title>${esc(h.nom)}: ${h.punkt} punkt</title></path>`).join("")}
+          ${H.map((h) => { const { x, y } = pos(h); return `<g class="uz-b${h.id === ui.hudud ? " on" : ""}" data-act="hudud" data-h="${h.id}"><circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y + 4.5}">${h.punkt}</text></g>`; }).join("")}
+          ${mashina.length ? `<g class="uz-car"><circle cx="690" cy="338" r="6"/><rect x="699" y="330" width="62" height="17" rx="5"/><text x="730" y="342.5">${esc(mashina[0].car)}</text></g>` : ""}
+        </svg>
+        <p class="uz-info" aria-live="polite">${info}</p>
+        <div class="uz-legend"><span><i class="lg-b"></i>Hududdagi punktlar soni (bosing)</span><span><i class="lg-h"></i>Rang qancha to'q — punkt shuncha ko'p</span><span><i class="lg-c"></i>Yo'ldagi mashina</span></div>
+      </div>
+      <div class="uz-side">
+        <div class="card uz-stat">
+          <div class="uz-kpis"><div><b>${jami}</b><span>punkt</span></div><div><b>${yolda.length}</b><span>mashina yo'lda</span></div><div><b>${navbatda}</b><span>navbatda</span></div></div>
+          <p class="muted">Punktlar soni sinov ma'lumoti. Mashinalar joylashuvi haydovchi GPS signalidan olinadi.</p>
+        </div>
+        <div class="card uz-list"><h3>Hududlar</h3>
+          <div class="uz-rows">${H.map((h) => `<button type="button" class="${h.id === ui.hudud ? "on" : ""}" data-act="hudud" data-h="${h.id}"><span>${esc(h.nom)}</span><b>${h.punkt}</b></button>`).join("")}</div>
+        </div>
+      </div>
+    </div>
+    <p class="uz-src">Xarita: @svg-maps/uzbekistan (CC BY 4.0)</p>
   </section>`;
 }
 
@@ -517,11 +561,10 @@ function render() {
     const unread = S.notifications.filter((n) => n.userId === u.id && !n.read).length;
     const newC = S.complaints.filter((c) => c.status === "NEW").length;
     const body = { citizen: vCitizen, driver: vDriver, dispatcher: vDispatcher, mfy: vMfy, admin: vAdmin }[u.role]();
-    html = `<main class="wrap app app-shell"><aside class="side">
-      <div class="side-user"><span class="avatar lg">${esc(initials(u.name))}</span><div><b>${esc(u.name)}</b><span>${ROLE[u.role]}</span></div></div>
+    html = `<div class="appnav"><div class="wrap appnav-in">
       <nav class="tabs" aria-label="Bo'limlar">${tabs.map(([k, t]) => `<button type="button" class="${k === ui.tab ? "on" : ""}" data-act="tab" data-tab="${k}">${ic(k)}<span class="tab-t">${t}</span>${k === "xabar" && unread ? `<span class="cnt">${unread}</span>` : ""}${k === "murojaat" && u.role === "dispatcher" && newC ? `<span class="cnt">${newC}</span>` : ""}</button>`).join("")}</nav>
-      <div class="side-foot">${ic("olov")}<span>SmartGaz v1.4 · sinov rejimi</span></div>
-    </aside><section class="app-body">${body}</section></main>`;
+      <span class="appnav-rol">${ROLE[u.role]} kabineti</span>
+    </div></div><main class="wrap app"><section class="app-body">${body}</section></main>`;
   } else if (ui.view === "kirish") html = viewLogin();
   else html = viewHome();
   $("root").innerHTML = html;
