@@ -6,6 +6,7 @@ Loyiha ikki qismdan iborat:
 |---|---|---|
 | **SmartGaz platformasi** (`index.html`, `css/`, `js/`) — navbat, marshrut, xarita, kvitansiya | HTML, CSS, JavaScript | Vercel: https://smartgaz.vercel.app |
 | **SmartGaz Fikr portali** (`fikr-portal/`) — fikr bildirish, baholash, javob, statistika | PHP, MySQL (PDO) | XAMPP yoki PHP hosting |
+| **Fikr portali — namoyish versiyasi** (`fikr/`) — xuddi shu sahifalar, ma'lumotlar brauzerda | HTML, CSS, JavaScript | Vercel: https://smartgaz.vercel.app/fikr/ |
 
 Ikkala qism bog'langan: ballon topshirilgach fuqaro kvitansiyadagi **«Xizmatni baholash»** tugmasini bosadi va
 fikr portali kvitansiya raqami, ismi va mahallasi oldindan to'ldirilgan holda ochiladi. Portalni o'rnatish:
@@ -37,6 +38,16 @@ Sinov akkauntlari (parol hammasida `demo123`): `jasur@mail.uz` (fuqaro),
 - Bir xonadon 20 kunda bir marta ballon oladi; faol navbat bo'lsa, yangi navbat berilmaydi.
 - Navbat har bir mahalla uchun alohida, "birinchi kelgan — birinchi oladi" (FIFO) tartibida.
 - Marshrut yaratilganda navbatdagi xonadonlar avtomatik band qilinadi; topshirilmaganlar o'rnini yo'qotmaydi.
+
+## v1.4 — Zamonaviy interfeys va onlayn fikr portali
+
+- Yangi interfeys: ikonkali yon menyu va foydalanuvchi kartasi, gradientli bosh sahifa ("Qanday ishlaydi" bo'limi,
+  rol kartalari), ikki ustunli kirish sahifasi, ikonkali KPI kartalari, yumshoq soyalar, yangilangan jadvallar,
+  tungi rejim va telefon ko'rinishi. Barcha imkoniyatlar va sinov akkauntlari o'zgarmagan.
+- `fikr/` — Fikr portalining namoyish versiyasi: PHP portal bilan bir xil sahifalar (fikr, ro'yxat, kuzatish,
+  statistika, admin panel — `admin` / `admin123`), ma'lumotlar brauzerda. Vercel'da SmartGaz'dagi "Fikr bildirish",
+  kvitansiyadagi "Xizmatni baholash" va boshqa havolalar shu versiyaga olib boradi; SmartGaz lokal (XAMPP / localhost)
+  ochilganda esa haqiqiy PHP + MySQL portaliga.
 
 ## v1.3 — Tuzilma tekshiruvi va tuzatishlar
 
@@ -90,6 +101,7 @@ css/style.css         — platforma uslublari
 js/                   — config.js, data.js, logic.js, views.js, events.js
 supabase/schema.sql   — Supabase ma'lumotlar bazasi (jadvallar, RLS, antifrod funksiyalari)
 fikr-portal/          — fikr bildirish portali: PHP + MySQL (XAMPP'da ishlaydi)
+fikr/                 — fikr portalining namoyish versiyasi (HTML + JS, Vercel'da ochiladi)
 backend/              — FastAPI + PostgreSQL + Aiogram (Telegram-bot) MVP
 docs/                 — texnik topshiriq va ARXITEKTURA.md
 ```

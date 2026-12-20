@@ -20,24 +20,27 @@ function ordersCSV() {
 const fikrUrl = () => { const u = S.settings.fikrUrl || FIKR_DEFAULT; return u.endsWith("/") ? u : u + "/"; };
 // Fikr portaliga havola: SmartGaz ma'lumotlari (kvitansiya, mahalla, ism) URL parametrlari orqali oldindan to'ldiriladi
 // Portal localhost'da (XAMPP) bo'lsa, u faqat shu kompyuterda ochiladi. Sayt boshqa joyda (masalan, Vercel'da)
-// ochilganda havola o'rniga tushuntirish chiqaramiz — aks holda tugma "buzilgan" sahifaga olib boradi.
+// ochilganda yoki index.html fayl sifatida (file://) ochilganda havolalar namoyish versiyasiga (fikr/) olib boradi.
 function portalOchiladi() {
   const u = fikrUrl();
   const lokalPortal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(u);
-  const lokalSayt = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  const lokalSayt = ["localhost", "127.0.0.1"].includes(location.hostname);
   return !lokalPortal || lokalSayt;
 }
-// <a> uchun atributlar: portal ochilsa — havola, aks holda tushuntirish xabari
-const portalAttr = (url) => portalOchiladi()
-  ? `href="${esc(url)}" target="_blank" rel="noopener"`
-  : `href="#" data-act="portal-info" title="Fikr portali XAMPP orqali (localhost) ishlaydi"`;
+// Portal sahifasi manzili: PHP portal ochiladigan bo'lsa — o'sha (…/fikr.php), aks holda (masalan, Vercel'da)
+// shu saytdagi namoyish versiyasi (fikr/fikr.html). Ikkala versiyada sahifa nomlari va parametrlar bir xil.
+function portalSahifa(nom, qs = "") {
+  if (portalOchiladi()) return nom === "index" ? fikrUrl() : nom === "admin" ? fikrUrl() + "admin/" : fikrUrl() + nom + ".php" + qs;
+  return "fikr/" + nom + ".html" + qs;
+}
+const portalAttr = (url) => `href="${esc(url)}" target="_blank" rel="noopener"`;
 function fikrLink(o, baho) {
   const p = new URLSearchParams({ manba: "smartgaz", kategoriya: "yetkazish" });
   const u = me();
   if (u?.role === "citizen") { p.set("ism", u.name); const h = hhById(u.householdId); if (h) p.set("mahalla", mById(h.mahallaId).name); }
   if (o) p.set("buyurtma", "SG-" + String(o.id).padStart(6, "0"));
   if (baho) p.set("baho", baho);
-  return fikrUrl() + "fikr.php?" + p.toString();
+  return portalSahifa("fikr", "?" + p.toString());
 }
 function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 function currentTheme() { return document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
@@ -53,17 +56,50 @@ const TABS = {
 };
 
 // =================================================================== yuqori panel
+// =================================================================== ikonkalar (chiziqli SVG, 24x24)
+const IP = {
+  navbat: '<path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  xarita: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  tarix: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  murojaat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  xabar: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  marshrut: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  panel: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  shubhali: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>',
+  hisobot: '<path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-6"/>',
+  xonadon: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  sozlama: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  foydalanuvchi: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  haydovchi: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 8.38A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  mahalla: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  audit: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  dispecher: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+  mfy: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/>',
+  admin: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  chiqish: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  oy: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+  quyosh: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  fikr: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+  olov: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  soat: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  tekshir: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+  strelka: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+};
+const ic = (k, cls = "ic") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[k] || ""}</svg>`;
+const initials = (n) => String(n || "?").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
 function topbar() {
   const u = me();
   const unread = u ? S.notifications.filter((n) => n.userId === u.id && !n.read).length : 0;
   $("topbar").innerHTML = `
     <button class="logo" type="button" data-act="home" aria-label="SmartGaz bosh sahifa">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--flame)"/><path d="M16 6c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#fff"/></svg>SmartGaz</button>
-    <div class="who"><a class="btn btn-line btn-sm fikr-link" ${portalAttr(fikrUrl())}>Fikr bildirish ↗</a><button class="btn btn-line btn-sm theme-btn" type="button" data-act="theme" aria-label="Kunduzgi yoki tungi ko'rinish" title="Kunduzgi / tungi ko'rinish">${currentTheme() === "dark" ? "☀" : "☾"}</button>${u ? `
-      <span class="role-badge">${ROLE[u.role]}</span><span class="uname">${esc(u.name)}</span>
+    <div class="who"><a class="btn btn-line btn-sm fikr-link" ${portalAttr(portalSahifa("index"))} title="SmartGaz Fikr portali">${ic("fikr")}<span>Fikr bildirish</span></a><button class="btn btn-line btn-sm theme-btn" type="button" data-act="theme" aria-label="Kunduzgi yoki tungi ko'rinish" title="Kunduzgi / tungi ko'rinish">${ic(currentTheme() === "dark" ? "quyosh" : "oy")}</button>${u ? `
+      <span class="user-chip"><span class="avatar">${esc(initials(u.name))}</span><span class="uchip-txt"><span class="uname">${esc(u.name)}</span><span class="role-badge">${ROLE[u.role]}</span></span></span>
       ${u.role === "citizen" ? `<button class="btn btn-line btn-sm bell" type="button" data-act="tab" data-tab="xabar" aria-label="Bildirishnomalar">Xabarlar${unread ? `<b>${unread}</b>` : ""}</button>` : ""}
       ${ui.view !== "ilova" ? `<button class="btn btn-flame btn-sm" type="button" data-act="open-app">Kabinetga o'tish</button>` : ""}
-      <button class="btn btn-ink btn-sm" type="button" data-act="logout">Chiqish</button>` : `
+      <button class="btn btn-ink btn-sm logout-btn" type="button" data-act="logout" title="Chiqish">${ic("chiqish")}<span>Chiqish</span></button>` : `
       <button class="btn btn-flame btn-sm" type="button" data-act="login-view">Kirish</button>`}
     </div>`;
 }
@@ -77,43 +113,62 @@ const DEMO = [
   ["mfy", "mfy@smartgaz.uz", "MFY vakili", "Xonadonlarni tasdiqlash, bir necha oila, ehtiyojmand oilalar."],
   ["admin", "admin@smartgaz.uz", "Administrator", "Sozlamalar (20 kun, kunlik reja, narx), haydovchilar, audit."],
 ];
+const ROLE_IC = { citizen: "xonadon", driver: "haydovchi", dispatcher: "dispecher", mfy: "mfy", admin: "admin" };
 function viewHome() {
   const st = stats(); const sum = (k) => st.reduce((s, r) => s + r[k], 0);
+  const qadam = [["navbat", "Navbatga turish", "Fuqaro telefondan bir bosishda navbatga turadi, mahalladagi o'rnini va taxminiy sanani ko'radi."],
+    ["marshrut", "Marshrut tuzish", "Dispecher marshrut yaratadi — xonadonlar navbat tartibida (FIFO) avtomatik band qilinadi."],
+    ["xarita", "Mashinani kuzatish", "Gaz mashinasi yo'lga chiqqach, fuqaro uni mahalla xaritasida jonli kuzatadi."],
+    ["tekshir", "Topshirish va baho", "Haydovchi ballonni qayd etadi, fuqaro kvitansiya oladi va xizmatni baholaydi."]];
   return `
-  <section class="hero"><div class="wrap">
-    <div>
-      <span class="kicker">Suyultirilgan gaz · elektron navbat platformasi</span>
+  <section class="hero"><div class="hero-glow" aria-hidden="true"></div><div class="wrap">
+    <div class="hero-txt">
+      <span class="kicker">${ic("olov")} Suyultirilgan gaz · elektron navbat platformasi</span>
       <h1>Gaz balloni uchun navbat endi <em>shaffof</em>.</h1>
       <p class="lead">SmartGaz fuqaro, haydovchi, dispecher va mahallani bitta platformada birlashtiradi. Xonadon telefondan navbatga turadi, dispecher marshrutni navbat tartibida tuzadi, mashina xaritada ko'rinadi.</p>
-      <div class="row"><button class="btn btn-flame" type="button" data-act="login-view">Platformaga kirish</button><a class="btn btn-line" href="#rollar">Rollar bilan tanishish</a></div>
+      <div class="row hero-cta"><button class="btn btn-flame btn-lg" type="button" data-act="login-view">Platformaga kirish ${ic("strelka")}</button><a class="btn btn-glass btn-lg" href="#rollar">Rollar bilan tanishish</a></div>
       <div class="rules">
         <div><b class="num">${sum("pending") + sum("routed") + sum("onway")}</b><span>xonadon hozir navbatda</span></div>
         <div><b class="num">${sum("today")}</b><span>ballon bugun tarqatildi</span></div>
         <div><b class="num">${S.settings.cooldownDays} kun</b><span>bir xonadonga bitta ballon</span></div>
       </div>
     </div>
-    <div class="cyl">${CYL}</div>
+    <div class="cyl"><div class="cyl-ring" aria-hidden="true"></div>${CYL}
+      <div class="float-chip c1">${ic("navbat")}<span><b>#4</b> navbatdasiz</span></div>
+      <div class="float-chip c2">${ic("haydovchi")}<span>Mashina yo'lda</span></div>
+      <div class="float-chip c3">${ic("tekshir")}<span>21 kg · topshirildi</span></div>
+    </div>
   </div></section>
-  <section class="wrap" id="rollar">
+  <section class="wrap home-sec">
+    <span class="sec-kicker">Qanday ishlaydi</span>
+    <h2 class="sec-title">To'rt qadamda — navbatdan ballongacha</h2>
+    <div class="steps">${qadam.map(([k, t, d], n) => `<div class="step"><div class="step-ic">${ic(k)}</div><span class="step-n">0${n + 1}</span><b>${t}</b><p>${d}</p></div>`).join("")}</div>
+  </section>
+  <section class="wrap home-sec" id="rollar">
+    <span class="sec-kicker">Sinov rejimi</span>
     <h2 class="sec-title">Bir bosishda istalgan rolda kiring</h2>
-    <div class="roles">${DEMO.map(([r, email, t, d]) => `<button class="role-card" type="button" data-act="quick" data-email="${email}"><b>${t}</b><span>${d}</span><span class="go">Shu rolda kirish →</span></button>`).join("")}</div>
-    <div class="card fikr-card" style="margin-bottom:40px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center">
-      <div><h3 style="margin-bottom:4px">SmartGaz Fikr portali</h3><p class="muted" style="margin:0">Gaz yetkazib berish, haydovchi yoki navbat haqida fikr, taklif va shikoyat qoldiring. Portal PHP va MySQL'da ishlaydi; javob va holatni murojaat raqami orqali kuzatasiz.</p></div>
-      <a class="btn btn-flame" ${portalAttr(fikrUrl())}>Portalni ochish ↗</a></div>
+    <div class="roles">${DEMO.map(([r, email, t, d]) => `<button class="role-card" type="button" data-act="quick" data-email="${email}" data-role="${r}"><span class="role-ic">${ic(ROLE_IC[r])}</span><b>${t}</b><span>${d}</span><span class="go">Shu rolda kirish ${ic("strelka")}</span></button>`).join("")}</div>
+    <div class="card fikr-card home-fikr">
+      <div class="fikr-ic">${ic("fikr")}</div>
+      <div><h3 style="margin-bottom:4px">SmartGaz Fikr portali</h3><p class="muted" style="margin:0">Gaz yetkazib berish, haydovchi yoki navbat haqida fikr, taklif va shikoyat qoldiring. To'liq versiya PHP va MySQL'da ishlaydi, saytda esa uning namoyish versiyasi ochiladi; javob va holatni murojaat raqami orqali kuzatasiz.</p></div>
+      <a class="btn btn-flame" ${portalAttr(portalSahifa("index"))}>Portalni ochish ${ic("strelka")}</a></div>
   </section>`;
 }
 
 // =================================================================== kirish
 function viewLogin() {
   const login = ui.authTab === "login";
-  return `<main class="wrap app"><div class="grid2" style="margin-top:20px">
-    <div class="card">
+  return `<main class="wrap app auth"><div class="grid2 auth-grid">
+    <div class="card auth-brand">
+      <div class="auth-glow" aria-hidden="true"></div>
+      <span class="kicker">${ic("olov")} SmartGaz</span>
       <h3>Sinov akkauntlari</h3>
       <p class="muted small" style="margin-top:-6px">Barcha sinov akkauntlarining paroli: <b>demo123</b></p>
-      <ul class="list">${DEMO.map(([r, email, t, d]) => `<li class="row"><div class="grow"><b>${t}</b><div class="small muted">${email}</div></div><button class="btn btn-line btn-sm" type="button" data-act="quick" data-email="${email}">Kirish</button></li>`).join("")}</ul>
+      <ul class="list">${DEMO.map(([r, email, t, d]) => `<li class="row"><span class="role-ic sm">${ic(ROLE_IC[r])}</span><div class="grow"><b>${t}</b><div class="small muted">${email}</div></div><button class="btn btn-line btn-sm" type="button" data-act="quick" data-email="${email}">Kirish</button></li>`).join("")}</ul>
     </div>
-    <div class="card">
-      <div class="tabs" style="padding-top:0">
+    <div class="card auth-form">
+      <h3 class="auth-title">Xush kelibsiz</h3>
+      <div class="tabs seg" style="padding-top:0">
         <button type="button" class="${login ? "on" : ""}" data-act="auth-tab" data-tab="login">Kirish</button>
         <button type="button" class="${!login ? "on" : ""}" data-act="auth-tab" data-tab="signup">Fuqaro sifatida ro'yxatdan o'tish</button>
       </div>
@@ -288,11 +343,11 @@ function deliverForm(o) {
 function kpiBlock() {
   const st = stats(); const sum = (k) => st.reduce((s, r) => s + r[k], 0);
   return `<div class="kpis">
-    <div class="kpi" style="--c:var(--warn)"><span>Kutayotgan navbat</span><b class="num">${sum("pending")}</b></div>
-    <div class="kpi" style="--c:var(--steel)"><span>Marshrutda / yo'lda</span><b class="num">${sum("routed")} / ${sum("onway")}</b></div>
-    <div class="kpi" style="--c:var(--ok)"><span>Bugun tarqatildi</span><b class="num">${sum("today")}</b></div>
-    <div class="kpi" style="--c:var(--flame)"><span>${S.settings.cooldownDays}+ kun kutganlar</span><b class="num">${sum("longWait")}</b></div>
-    <div class="kpi" style="--c:var(--ink)"><span>O'rtacha kutish (30 kun)</span><b class="num">${avgWaitDays().toFixed(1)} kun</b></div></div>`;
+    <div class="kpi" style="--c:var(--warn)">${ic("soat","kpi-ic")}<span>Kutayotgan navbat</span><b class="num">${sum("pending")}</b></div>
+    <div class="kpi" style="--c:var(--steel)">${ic("marshrut","kpi-ic")}<span>Marshrutda / yo'lda</span><b class="num">${sum("routed")} / ${sum("onway")}</b></div>
+    <div class="kpi" style="--c:var(--ok)">${ic("tekshir","kpi-ic")}<span>Bugun tarqatildi</span><b class="num">${sum("today")}</b></div>
+    <div class="kpi" style="--c:var(--flame)">${ic("shubhali","kpi-ic")}<span>${S.settings.cooldownDays}+ kun kutganlar</span><b class="num">${sum("longWait")}</b></div>
+    <div class="kpi" style="--c:var(--ink)">${ic("hisobot","kpi-ic")}<span>O'rtacha kutish (30 kun)</span><b class="num">${avgWaitDays().toFixed(1)} kun</b></div></div>`;
 }
 function mahallaTable() {
   return `<div class="table-wrap"><table><thead><tr><th>Mahalla</th><th>Xonadon</th><th>Navbatda</th><th>Marshrutda</th><th>Yo'lda</th><th>Bugun</th><th>Jami berilgan</th><th>Uzoq kutish</th></tr></thead><tbody class="num">${stats().map((r) => `<tr><td><b>${esc(r.m.name)}</b><div class="small muted">${esc(r.m.district)}</div></td><td>${r.households}</td><td>${r.pending}</td><td>${r.routed}</td><td>${r.onway}</td><td>${r.today}</td><td>${r.delivered}</td><td>${r.longWait ? `<span class="pill bad">${r.longWait}</span>` : "0"}</td></tr>`).join("")}</tbody></table></div>`;
@@ -359,7 +414,7 @@ function vDispatcher() {
   }
   if (tab === "murojaat") {
     const cs = S.complaints.slice().sort((a, b) => (a.status === "NEW" ? -1 : 1) - (b.status === "NEW" ? -1 : 1) || b.at - a.at);
-    return head("Murojaatlar") + `<div class="note info" style="margin:0 0 16px">Ommaviy fikr va baholar <b>SmartGaz Fikr portali</b>da (PHP + MySQL) yig'iladi. <a ${portalAttr(fikrUrl() + "admin/")}><b>Portal administrator paneliga o'tish ↗</b></a></div><div class="card">${cs.length ? `<ul class="list">${cs.map((c) => { const u = userById(c.userId); const h = hhById(u.householdId);
+    return head("Murojaatlar") + `<div class="note info" style="margin:0 0 16px">Ommaviy fikr va baholar <b>SmartGaz Fikr portali</b>da (PHP + MySQL) yig'iladi. <a ${portalAttr(portalSahifa("admin"))}><b>Portal administrator paneliga o'tish ↗</b></a></div><div class="card">${cs.length ? `<ul class="list">${cs.map((c) => { const u = userById(c.userId); const h = hhById(u.householdId);
       return `<li><div class="row"><b class="grow">${esc(c.type)} · ${esc(u.name)}</b>${c.status === "NEW" ? `<span class="pill PENDING">Yangi</span>` : `<span class="pill ok">Javob berilgan</span>`}</div>
         <div class="small muted">${esc(mById(h.mahallaId).name)}, ${esc(hhLabel(h))} · ${fmtDT(c.at)}</div><p style="margin:6px 0">${esc(c.text)}</p>
         ${c.answer ? `<div class="note ok">Javob: ${esc(c.answer)}</div>` : `<form class="inline-form" data-form="answer" data-id="${c.id}" novalidate style="display:grid;grid-template-columns:1fr auto"><div class="field"><label for="a_${c.id}">Javob</label><input id="a_${c.id}" name="answer" style="width:100%" placeholder="Fuqaroga javob"></div><button class="btn btn-ink btn-sm" type="submit">Yuborish</button></form>`}</li>`; }).join("")}</ul>` : `<div class="empty">Murojaat yo'q.</div>`}</div>`;
@@ -462,7 +517,11 @@ function render() {
     const unread = S.notifications.filter((n) => n.userId === u.id && !n.read).length;
     const newC = S.complaints.filter((c) => c.status === "NEW").length;
     const body = { citizen: vCitizen, driver: vDriver, dispatcher: vDispatcher, mfy: vMfy, admin: vAdmin }[u.role]();
-    html = `<main class="wrap app"><nav class="tabs" aria-label="Bo'limlar">${tabs.map(([k, t]) => `<button type="button" class="${k === ui.tab ? "on" : ""}" data-act="tab" data-tab="${k}">${t}${k === "xabar" && unread ? `<span class="cnt">${unread}</span>` : ""}${k === "murojaat" && u.role === "dispatcher" && newC ? `<span class="cnt">${newC}</span>` : ""}</button>`).join("")}</nav>${body}</main>`;
+    html = `<main class="wrap app app-shell"><aside class="side">
+      <div class="side-user"><span class="avatar lg">${esc(initials(u.name))}</span><div><b>${esc(u.name)}</b><span>${ROLE[u.role]}</span></div></div>
+      <nav class="tabs" aria-label="Bo'limlar">${tabs.map(([k, t]) => `<button type="button" class="${k === ui.tab ? "on" : ""}" data-act="tab" data-tab="${k}">${ic(k)}<span class="tab-t">${t}</span>${k === "xabar" && unread ? `<span class="cnt">${unread}</span>` : ""}${k === "murojaat" && u.role === "dispatcher" && newC ? `<span class="cnt">${newC}</span>` : ""}</button>`).join("")}</nav>
+      <div class="side-foot">${ic("olov")}<span>SmartGaz v1.4 · sinov rejimi</span></div>
+    </aside><section class="app-body">${body}</section></main>`;
   } else if (ui.view === "kirish") html = viewLogin();
   else html = viewHome();
   $("root").innerHTML = html;

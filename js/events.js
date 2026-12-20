@@ -39,7 +39,6 @@ document.addEventListener("click", (e) => {
     case "receipt": ui.receipt = id; render(); window.scrollTo(0, 0); break;
     case "receipt-close": ui.receipt = null; render(); break;
     case "print": window.print(); break;
-    case "portal-info": e.preventDefault(); toast(`Fikr portali (PHP + MySQL) hozircha XAMPP orqali shu manzilda ishlaydi: ${fikrUrl()}. Uni ochish uchun portal o'rnatilgan kompyuterda SmartGaz'ni ham localhost orqali oching yoki portalni hostingga joylab, manzilini Sozlamalarda kiriting.`); break;
     case "route-cancel-open": ui.cancelRoute = id; render(); break;
     case "route-cancel-close": ui.cancelRoute = null; render(); break;
     case "pw-reset": act(() => resetPassword(id), (r) => `${r.u.name} uchun yangi parol: ${r.pw}`); break;

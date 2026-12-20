@@ -6,6 +6,9 @@ yuritadi va javob yozadi. Barcha ma'lumotlar MySQL bazasida saqlanadi.
 
 Muallif: Rahimjonova Ozoda O'tkirjon qizi
 
+> Internetda ko'rish uchun shu portalning namoyish versiyasi bor: https://smartgaz.vercel.app/fikr/
+> (repozitoriyda `fikr/` papkasi). U xuddi shu sahifalarni ko'rsatadi, lekin ma'lumotlarni brauzerda saqlaydi.
+
 ## Imkoniyatlar
 
 | Sahifa | Vazifasi |

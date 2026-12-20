@@ -30,6 +30,7 @@ Muallif: Rahimjonova Ozoda, 301-kunduzgi ATT
 |---|---|---|---|
 | `index.html`, `css/`, `js/` | Platforma interfeysi, 5 ta rol | HTML, CSS, JavaScript | Vercel'da ishlaydi (sinov rejimi) |
 | `fikr-portal/` | Fikr bildirish portali | PHP, MySQL | XAMPP'da ishlaydi, SmartGaz'ga ulangan |
+| `fikr/` | Fikr portalining namoyish versiyasi | HTML, CSS, JavaScript | Vercel'da ishlaydi (smartgaz.vercel.app/fikr/) |
 | `backend/` | Navbat, marshrut, GPS uchun REST API va Telegram-bot | Python, FastAPI, PostgreSQL | Ishga tushiriladi va sinovdan o'tgan; platforma interfeysiga hali ulanmagan |
 | `supabase/` | Navbat va antifrod qoidalarining Supabase varianti | PostgreSQL, RLS | Sxema sinovdan o'tgan; interfeysga hali ulanmagan |
 | `docs/` | Texnik topshiriq va shu hujjat | — | — |
@@ -37,6 +38,16 @@ Muallif: Rahimjonova Ozoda, 301-kunduzgi ATT
 Platforma interfeysi hozircha ma'lumotlarni brauzerda saqlaydi — bu uni o'rnatishsiz ochib, barcha rollarni
 sinab ko'rish imkonini beradi. `backend/` va `supabase/` — keyingi bosqichda interfeysni umumiy bazaga
 ulash uchun tayyorlangan ikki muqobil yo'l: o'z serverida (FastAPI) yoki boshqariladigan xizmatda (Supabase).
+
+## Fikr portaliga havolalar qayerga olib boradi
+
+| SmartGaz qayerda ochilgan | Havola |
+|---|---|
+| Vercel (smartgaz.vercel.app) | `fikr/…html` — namoyish versiyasi, shu saytning o'zida |
+| O'z kompyuterida (localhost yoki fayl sifatida) | Sozlamalardagi manzil, sukut bo'yicha `http://localhost/smartgaz-fikr/…php` — haqiqiy PHP + MySQL portali |
+| Administrator portal manzilini hostingdagi manzilga almashtirgan | O'sha hostingdagi PHP portal |
+
+Ikkala versiyada sahifa nomlari va URL parametrlari (`manba`, `buyurtma`, `mahalla`, `ism`, `kategoriya`, `baho`) bir xil.
 
 ## Platforma JavaScript fayllari
 

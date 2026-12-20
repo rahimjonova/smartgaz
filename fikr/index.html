@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartGaz Fikr — gaz ballonlarini yetkazib berish xizmati haqida fikr bildirish portali (namoyish versiyasi)">
+  <meta name="author" content="Rahimjonova Ozoda O'tkirjon qizi">
+  <title>Bosh sahifa | SmartGaz Fikr</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e8501c'/%3E%3Cpath d='M16 6c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try { if (localStorage.getItem("mavzu") === "tun") document.documentElement.dataset.mavzu = "tun"; } catch (e) {}</script>
+</head>
+<body data-sahifa="bosh">
+  <header class="header">
+    <div class="konteyner">
+      <a href="index.html" class="logo"><svg class="logo-belgi" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#e8501c"/><path d="M16 6c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#fff"/></svg><span>SmartGaz <small>Fikr</small></span></a>
+      <nav>
+        <ul class="menyu">
+          <li><a href="index.html" class="faol">Bosh sahifa</a></li>
+          <li><a href="fikr.html">Fikr bildirish</a></li>
+          <li><a href="fikrlar.html">Fikrlar</a></li>
+          <li><a href="kuzatish.html">Kuzatish</a></li>
+          <li><a href="statistika.html">Statistika</a></li>
+          <li><a href="haqida.html">Loyiha haqida</a></li>
+          <li><a href="admin.html">Admin</a></li>
+          <li><a href="../" class="tashqi">SmartGaz ↗</a></li>
+        </ul>
+      </nav>
+      <div class="ong">
+        <button class="mavzu-tugma" type="button" aria-label="Kunduzgi / tungi rejim">🌙</button>
+        <button class="menyu-tugma" type="button" aria-label="Menyu">☰</button>
+      </div>
+    </div>
+  </header>
+  <div class="demo-tasma">Namoyish versiyasi: ma'lumotlar shu brauzerda saqlanadi. To'liq versiya PHP + MySQL'da ishlaydi —
+    <a href="https://github.com/rahimjonova/smartgaz/tree/main/fikr-portal" target="_blank" rel="noopener">fikr-portal</a>.</div>
+<main>
+  <section class="hero">
+    <div class="konteyner">
+      <div>
+        <span class="kicker">SmartGaz · Fikr portali</span>
+        <h1>Gaz qanday yetkazildi? <span>Fikringizni yozing</span></h1>
+        <p>Gaz ballonini yetkazib berish, haydovchi muomalasi, navbat tartibi yoki SmartGaz platformasi haqida fikr, taklif va shikoyatingizni qoldiring. Har bir murojaat raqamlanadi va dispecher javob beradi.</p>
+        <div class="hero-tugmalar">
+          <a href="fikr.html" class="tugma sariq">Fikr bildirish</a>
+          <a href="kuzatish.html" class="tugma ochiq">Murojaatni kuzatish</a>
+        </div>
+      </div>
+      <div class="hero-karta">
+        <h3>Oxirgi ballon qanday yetkazildi?</h3>
+        <p class="kichik">Yulduzni bosing — forma shu baho bilan ochiladi</p>
+        <div class="baho-tanlash">
+          <a href="fikr.html?baho=1" class="yongan" aria-label="1 yulduz" title="Juda yomon">★</a><a href="fikr.html?baho=2" class="yongan" aria-label="2 yulduz" title="Yomon">★</a><a href="fikr.html?baho=3" class="yongan" aria-label="3 yulduz" title="O'rtacha">★</a><a href="fikr.html?baho=4" class="yongan" aria-label="4 yulduz" title="Yaxshi">★</a><a href="fikr.html?baho=5" class="yongan" aria-label="5 yulduz" title="A'lo">★</a>
+        </div>
+        <p class="kichik" style="margin:14px 0 0">Fikr qoldirish 2 daqiqadan kam vaqt oladi. Anonim yozish ham mumkin.</p>
+      </div>
+    </div>
+  </section>
+  <section class="konteyner"><div class="stat-qator" id="statlar"></div></section>
+  <section class="bolim">
+    <div class="konteyner">
+      <div class="bolim-sarlavha"><h2>Qanday ishlaydi?</h2></div>
+      <div class="qadamlar">
+        <div class="qadam"><div class="raqam">1</div><h3>Formani to'ldiring</h3><p>SmartGaz kvitansiyasidagi «Xizmatni baholash» tugmasini bosing yoki shu yerda formani to'ldiring.</p></div>
+        <div class="qadam"><div class="raqam">2</div><h3>Raqam oling</h3><p>Fikr saqlanadi va unga #F-1013 kabi noyob raqam beriladi.</p></div>
+        <div class="qadam"><div class="raqam">3</div><h3>Javobni kuzating</h3><p>«Kuzatish» sahifasida raqam orqali holatni va ma'muriyat javobini ko'ring.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="bolim" style="padding-top:0">
+    <div class="konteyner">
+      <div class="bolim-sarlavha"><h2>So'nggi fikrlar</h2><a href="fikrlar.html" class="tugma ochiq">Barchasi →</a></div>
+      <div class="fikrlar-tor" id="songgi"></div>
+    </div>
+  </section>
+</main>
+  <footer class="footer">
+    <div class="konteyner">
+      <div>
+        <h4>SmartGaz Fikr portali</h4>
+        <p>SmartGaz elektron navbat platformasining fikr bildirish qismi. Fikrlar dispecher va ma'muriyat tomonidan ko'rib chiqiladi.</p>
+        <p style="margin-top:8px"><a href="../" style="color:#fff;font-weight:600">SmartGaz platformasiga o'tish ↗</a></p>
+      </div>
+      <div>
+        <h4>Sahifalar</h4>
+        <ul>
+          <li><a href="fikr.html">Fikr bildirish</a></li>
+          <li><a href="kuzatish.html">Murojaatni kuzatish</a></li>
+          <li><a href="statistika.html">Statistika</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Aloqa</h4>
+        <ul>
+          <li>+998 71 000 00 00</li>
+          <li>fikr@smartgaz.uz</li>
+          <li>Dush–Jum, 9:00–18:00</li>
+        </ul>
+      </div>
+      <div class="mualliflik">
+        <span>© 2026 SmartGaz. Veb tizimlari fanidan mustaqil ta'lim loyihasi. Namoyish versiyasi (HTML + JS); to'liq versiya: PHP + MySQL</span>
+        <span>Muallif: Rahimjonova Ozoda O'tkirjon qizi</span>
+      </div>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+  <script src="js/demo.js"></script>
+</body>
+</html>
