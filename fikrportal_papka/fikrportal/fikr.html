@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fikr bildirish portali — xizmatlar haqida fikr, taklif va shikoyatlarni qoldirish uchun veb-portal">
+  <meta name="author" content="Rahimjonova Ozoda O'tkirjon qizi">
+  <title>Fikr bildirish | Fikr bildirish portali</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f4b63f'/%3E%3Cpath d='M8 9h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4H8a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z' fill='%230f5c4c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="konteyner">
+      <a href="index.html" class="logo"><span class="logo-belgi">💬</span>FikrPortal</a>
+      <nav>
+        <ul class="menyu">
+          <li><a href="index.html">Bosh sahifa</a></li>
+          <li><a href="fikr.html">Fikr bildirish</a></li>
+          <li><a href="fikrlar.html">Fikrlar</a></li>
+          <li><a href="statistika.html">Statistika</a></li>
+          <li><a href="haqida.html">Loyiha haqida</a></li>
+        </ul>
+      </nav>
+      <div class="ong">
+        <button class="mavzu-tugma" aria-label="Kunduzgi / tungi rejim">🌙</button>
+        <button class="menyu-tugma" aria-label="Menyu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sahifa-bosh">
+    <div class="konteyner">
+      <h1>Fikr bildirish</h1>
+      <p>Quyidagi formani to'ldiring. «*» belgisi qo'yilgan maydonlar majburiy.</p>
+    </div>
+  </section>
+  <main class="konteyner">
+    <div class="forma-blok">
+      <div>
+        <div class="muvaffaqiyat">
+          <div class="belgi">✅</div>
+          <h2>Rahmat! Fikringiz qabul qilindi</h2>
+          <p style="color:var(--matn-2);margin-bottom:16px">Murojaat raqami: <code id="raqam">#F-0000</code></p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <a href="fikrlar.html" class="tugma">Fikrlar ro'yxatiga o'tish</a>
+            <button class="tugma ochiq" id="yana" type="button">Yana fikr yozish</button>
+          </div>
+        </div>
+
+        <form class="forma" id="fikr-forma" novalidate>
+          <div class="qator">
+            <div class="maydon" data-maydon="ism"><label for="ism">Ismingiz *</label><input id="ism" placeholder="Masalan: Ozoda"><div class="xato-matn"></div></div>
+            <div class="maydon" data-maydon="email"><label for="email">Elektron pochta</label><input id="email" type="email" placeholder="ixtiyoriy — javob olish uchun"><div class="xato-matn"></div></div>
+          </div>
+          <div class="maydon"><label class="belgilash"><input type="checkbox" id="anonim"> Anonim tarzda yuborish (ism ko'rsatilmaydi)</label></div>
+          <div class="qator">
+            <div class="maydon" data-maydon="kategoriya"><label for="kategoriya">Kategoriya *</label><select id="kategoriya"></select><div class="xato-matn"></div></div>
+            <div class="maydon" data-maydon="baho"><label>Baho *</label><div style="display:flex"><div class="baho-tanlash" id="baho"></div><span class="baho-izoh" id="baho-izoh"></span></div><div class="xato-matn"></div></div>
+          </div>
+          <div class="maydon" data-maydon="mavzu"><label for="mavzu">Mavzu *</label><input id="mavzu" placeholder="Qisqacha mavzu" maxlength="80"><div class="xato-matn"></div></div>
+          <div class="maydon" data-maydon="xabar"><label for="xabar">Fikringiz *</label><textarea id="xabar" rows="6" placeholder="Fikr, taklif yoki shikoyatingizni batafsil yozing…"></textarea><div class="belgi-sanoq" id="sanoq">0 / 500</div><div class="xato-matn"></div></div>
+          <div class="maydon" data-maydon="rozilik"><label class="belgilash"><input type="checkbox" id="rozilik"> Fikrim portalda e'lon qilinishiga roziman</label><div class="xato-matn"></div></div>
+          <button class="tugma" type="submit">Fikrni yuborish</button>
+        </form>
+      </div>
+
+      <aside>
+        <div class="yon-karta">
+          <h3>Yaxshi fikr qanday yoziladi?</h3>
+          <ul>
+            <li>Muammoni aniq va qisqa yozing</li>
+            <li>Qachon va qayerda bo'lganini ko'rsating</li>
+            <li>Iloji bo'lsa, yechim taklif qiling</li>
+            <li>Hurmat bilan yozing</li>
+          </ul>
+        </div>
+        <div class="yon-karta">
+          <h3>Keyin nima bo'ladi?</h3>
+          <ul>
+            <li>Fikr «Yangi» holatida ro'yxatga qo'shiladi</li>
+            <li>Mas'ul xodim 3 ish kuni ichida ko'rib chiqadi</li>
+            <li>Elektron pochta qoldirgan bo'lsangiz, javob yuboriladi</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="konteyner">
+      <div>
+        <h4>FikrPortal</h4>
+        <p>Foydalanuvchilar fikri asosida xizmatlarni yaxshilash uchun yaratilgan veb-portal. Har bir fikr ko'rib chiqiladi.</p>
+      </div>
+      <div>
+        <h4>Sahifalar</h4>
+        <ul>
+          <li><a href="fikr.html">Fikr bildirish</a></li>
+          <li><a href="fikrlar.html">Barcha fikrlar</a></li>
+          <li><a href="statistika.html">Statistika</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Aloqa</h4>
+        <ul>
+          <li>+998 71 000 00 00</li>
+          <li>info@fikrportal.uz</li>
+          <li>Dush–Jum, 9:00–18:00</li>
+        </ul>
+      </div>
+      <div class="mualliflik">
+        <span>© <span id="yil">2026</span> FikrPortal. Veb tizimlari fanidan mustaqil ta'lim loyihasi.</span>
+        <span>Muallif: Rahimjonova Ozoda O'tkirjon qizi</span>
+      </div>
+    </div>
+  </footer>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
